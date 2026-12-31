@@ -42,6 +42,7 @@ This is what Theme Hub is for. No theme gets everything right for everyone, so t
 
 - "Take catppuccin-mocha, make it bluer, and save it as mocha-frost."
 - "Thinking text looks the same as replies. Can you dim it?"
+- "Make the side bar bluer. What else would change?"
 - "Copy the text colors of github-dark-default into vscode-abyss."
 - "Import tokyo-night."
 

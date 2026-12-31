@@ -1,6 +1,6 @@
 ---
 name: theme-maker
-description: Make, edit and import Claude Code themes for the theme-hub mod. Use when the person asks to create a theme, change colors of a theme, save a variation such as "take mocha, make it bluer, save it as mocha-frost", copy part of one theme into another such as "copy the text colors of github-dark-default into catppuccin-mocha", or import a theme from the claude-themes-library such as "import tokyo-night".
+description: Make, edit and import Claude Code themes for the theme-hub mod. Use when the person asks to create a theme, change colors of a theme, recolor one part of the app such as "make the side bar bluer", find out which color a part of the app uses, save a variation such as "take mocha, make it bluer, save it as mocha-frost", copy part of one theme into another such as "copy the text colors of github-dark-default into catppuccin-mocha", or import a theme from the claude-themes-library such as "import tokyo-night".
 ---
 
 # theme-hub themes
@@ -14,7 +14,7 @@ Put every path in double quotes in a command: it can hold a space. The commands 
 - **Data folder:** `${CLAUDE_PLUGIN_DATA}`. Below, `<data>` means that folder. Pass it as `--data "<data>"` wherever a command shows it: the scripts find the user themes folder and the library from it.
 - **User themes folder:** `<data>/themes/`. Every script that writes uses this folder by default: leave `--out` off. Create the folder if it is missing.
 - **Bundled themes:** `${CLAUDE_PLUGIN_ROOT}/bundled-themes/`. All of them are unchanged imports from the library, in the computed form. Never edit them in place.
-- **Scripts:** `${CLAUDE_PLUGIN_ROOT}/scripts/`: `validate-theme.mjs`, `import-theme.mjs`, `recolor-theme.mjs` and `inspect-theme.mjs`. Below, `<scripts>` means that folder. All four need Node.js. If `node --version` fails, tell the person Node.js LTS is missing and help them install it, then carry on. On Windows, walk them through the portable zip install in their user folder (no admin rights).
+- **Scripts:** `${CLAUDE_PLUGIN_ROOT}/scripts/`: `validate-theme.mjs`, `import-theme.mjs`, `recolor-theme.mjs`, `inspect-theme.mjs` and `color-map.mjs`. Below, `<scripts>` means that folder. All five need Node.js. If `node --version` fails, tell the person Node.js LTS is missing and help them install it, then carry on. On Windows, walk them through the portable zip install in their user folder (no admin rights).
 - **Library:** `<data>/../../marketplaces/claude-themes-library/`, where the importer finds library themes.
 
 A user file with the same id as a bundled theme replaces it. Where a script takes a theme as a path or an id, an id is looked up as `<id>.json` in the user themes folder, then in the bundled themes folder, and never in the library: import a library theme first.
@@ -87,6 +87,48 @@ It runs the schema check, builds the colors as the mod does, and checks contrast
 
   It prints the library's version and the number of themes shown, then one row per theme: the name (`*` marks a theme with two modes), its mode, and the id of each user theme imported from it (`-` for none). The filter is any part of a name, in any case. Exit 0 listed, even with no match; 1 the library is missing.
 
+## Find the color of a part of the app
+
+The person names what they see, such as the side bar, links or thinking text; Recolor takes keys. The color map links the two. Look the part up before you edit it, and whenever the person asks what a color changes. Never guess the key.
+
+- **By the part:**
+
+  `node "<scripts>/color-map.mjs" find <words> --theme <theme> --data "<data>"`
+
+  It prints each part that matches, with its slot, the hex it has now and the keys that set it. For a few matches, it also prints what else changes with each key.
+- **By the key:**
+
+  `node "<scripts>/color-map.mjs" uses <key> --theme <theme> --data "<data>"`
+
+  It prints every part that the key changes.
+
+`<theme>` is a path or an id. Always pass it, because the keys differ by mode and by color form. Neither command writes anything. Exit 0 printed, even with no match; 1 the theme cannot be read, or it does not take that key; 64 bad usage.
+
+The map covers the desktop app's Code tab with its menus and dialogs, and the mods `holodeck` and `bck`. It does not cover the Settings pages, the Chat tab or the terminal: say so when the person asks about those.
+
+### From a request to a key
+
+1. **Know the theme.** If the person says "my theme" and you don't know which it is, ask them for its id: `/theme-hub` marks the active one.
+2. **Search** with one to three words for the part, such as `find side bar background`. Every word must match, so leave out colors and words such as "make" or "my". With no match, try fewer words or another name for the part. It then lists the areas too: `find <area>` prints a whole one.
+3. **Pick the key.** Use the anchor, role or git color it names first, such as `surface-1`. `<slot> alone` changes that slot and not the shades beside it: use it when no other key sets the part, or when its list of other parts is shorter and that is what the person wants.
+4. **Say what else changes** before you write, in the person's words and not in slot names. In a dark theme, for example, the side bar and the chat background share `surface-1`, so neither can change alone. When the other parts matter to the look, ask whether that is fine. Don't list every part of a long answer: name the ones the person will notice.
+5. **Pick the hex for the key, not for the part.** `80% gray-850 + 20% black` or `gray-0 at 10%` means the part shows a mix, so its hex differs from the key's. After Recolor wrote the theme, run the same `find` on the new id and compare the part's new hex with what the person asked for.
+
+### What the answers mean
+
+- **`moves with <key>`, `moves in part with <key>`:** that key changes the part too, but does not give it the exact color you name.
+- **`no key sets it alone`:** a colors-form theme has no slots. Use the key it moves with, and say what else that changes.
+- **`no key changes it`:** the app or the theme's `codeTheme` sets it. Tell the person the reason, and edit nothing for it.
+- **`not used in this theme`:** the theme's `codeTheme` sets that part.
+- **`bubbles.<key> in the theme file`:** a message bubble's own color, which Recolor does not take. To set it, edit the `bubbles` block by hand in a copy under a new id, or in the person's own theme when they ask for that. Then follow "A hand-written theme" under "Validate".
+- **`about` before a hex:** the painted color is close to it, not exactly it.
+- **`not confirmed on screen`:** nobody has checked that part in the running app. Tell the person when you change it, and ask them to look.
+- **Parts of `holodeck` and `bck`:** each mod makes a color readable against the background before it draws it, so the hex can differ from the theme's. A `note:` line says when it does.
+
+### Text
+
+`text-secondary` and `text-muted` set most of what looks dim. For thinking and tool text, move `text-secondary`; for the hint in the empty message box, `text-muted`. See "Dim thinking text" for ready colors.
+
 ## After you save
 
 Ask the person to run `/theme-hub reload`, then `/theme-hub <id>` to switch. If this is the first theme you saved for the person in this conversation, add one sentence: uninstalling theme-hub deletes their themes unless they pass `--keep-data`.
@@ -123,14 +165,15 @@ node "<scripts>/recolor-theme.mjs" <base> [--edits <file>] [--set <key>=<value>]
 
 `<base>` and `<donor>` are each a path or an id. Pass `--label` with a new label and tell the person the label, so `/theme-hub` doesn't list two themes with one label. The base can be a bundled theme: Recolor never writes to it. Exit 0 wrote (on `--dry-run`, would write), 1 refused, 64 bad usage (no source given, `--roles` without `--from-theme`, an empty `--roles` or an empty item in it, a name in `--roles` that is no anchor, a `--set` with no `=`, no `--id`, or no `--data`).
 
-1. **Pick the sources.** Give at least one of these, alone or mixed. They add keys to one edit, and a key named by two sources, or twice by `--set`, refuses the run (exit 1) with the key and both sources: give each key once.
+1. **Find the keys.** When the person names a part of the app, or a color by where they see it, look the key up first: see "Find the color of a part of the app".
+2. **Pick the sources.** Give at least one of these, alone or mixed. They add keys to one edit, and a key named by two sources, or twice by `--set`, refuses the run (exit 1) with the key and both sources: give each key once.
    - **`--set <key>=<value>`:** one six-digit hex per flag. Prefer it for a few colors. The keys are below. Example: `--set accent=#4488ff`.
    - **`--edits <file>`:** for many keys at once. Write it with the Write tool in a scratch folder, such as `recolor-edits.json`: one flat JSON object of key to hex, with at least one key and nothing nested.
    - **`--from-theme <donor>`:** copies the donor's painted value of each anchor `--roles` names, which is what the app paints, whatever the donor's form. `--roles` is a comma list of anchors, by default `text-secondary,text-muted`; `text-primary` is copied only when named. The donor must have the base's mode: a light donor into a dark base refuses (exit 1) and names both modes. The report names the donor and each hex copied.
-2. **Preview** with `--dry-run` before any edit the person hasn't seen, and when they ask "what would that change". It runs every step but the write, prints the full report under `dry run: nothing was written`, and writes no file. Its exit code is the real run's: 1 where the real run would refuse, an existing file without `--force` included. Run it again without `--dry-run` once the person agrees.
-3. **Run Recolor.** It writes straight to the user themes folder and prints `wrote <path>`.
-4. **Tell the person what changed**, from the report (see "Reading a Recolor report"). If the theme has a `terminal` block, say here that it did not follow the Recolor: terminal colors, text included, keep the base's.
-5. **Ask for the reload** as in "After you save".
+3. **Preview** with `--dry-run` before any edit the person hasn't seen, and when they ask "what would that change". It runs every step but the write, prints the full report under `dry run: nothing was written`, and writes no file. Its exit code is the real run's: 1 where the real run would refuse, an existing file without `--force` included. Run it again without `--dry-run` once the person agrees.
+4. **Run Recolor.** It writes straight to the user themes folder and prints `wrote <path>`.
+5. **Tell the person what changed**, from the report (see "Reading a Recolor report"). If the theme has a `terminal` block, say here that it did not follow the Recolor: terminal colors, text included, keep the base's.
+6. **Ask for the reload** as in "After you save".
 
 - **A file that exists:** Recolor refuses without `--force`. Pick a new id, or ask the person. Never pass `--force` unasked.
 - **In place:** recolor a theme in place only when the person asks to change one of their own user themes: the same id with `--force`, in the user themes folder only. Never use a bundled id this way.
@@ -201,19 +244,6 @@ A theme has Flat text when its `text-primary` and `text-secondary` paint one col
 
   A copy with the default roles leaves the base's `text-primary`, so it never writes Flat text. To copy a flat donor's look, name all three anchors: `--roles text-primary,text-secondary,text-muted`.
 
-## The text slot map
-
-The app reads each kind of text from one gray stop. `text-secondary` and `text-muted` set most of what looks dim.
-
-| Text | Dark stop | Light stop | Name | Anchor |
-|---|---|---|---|---|
-| Body text, user messages, session titles, labels | `gray-50` | `gray-900` | `text-primary` | `text-primary` |
-| Thinking (collapsed and expanded), tool rows, tool output, setting help text, status bar badges | `gray-200` | `gray-600` | `text-secondary` | `text-secondary` |
-| Placeholders (prompt box, Settings search) | `gray-400` | `gray-400` | `text-placeholder` | `text-muted` stop |
-| Keyboard shortcut caps | `gray-300` | `gray-500` | `shortcut-cap-ink` | none |
-
-`shortcut-cap-ink` has no anchor: Recolor moves it with the anchors on each side, `text-secondary` and `text-muted`, or by its slot name. For thinking and tool text, move `text-secondary`.
-
 ## Naming
 
 - **Id:** at most 32 characters, as in "Theme file". A new theme gets a new id.
@@ -235,4 +265,4 @@ Convert writes a `colors` copy under the new id into the user themes folder, aft
 - **Delete a user theme file only when the person asks.** Never as cleanup after a failed attempt on a file they saved earlier.
 - **Never leave an exit-1 file in the user themes folder.** The scripts write only what passes their check; a hand-written file is validated in a scratch folder first.
 - **Updates keep user themes.** Only an uninstall removes them.
-- **Exit 70 from any of the four scripts:** the script has a bug. Give the person the message, change no theme because of it, and don't run the script again with other values.
+- **Exit 70 from any of the five scripts:** the script has a bug. Give the person the message, change no theme because of it, and don't run the script again with other values.
