@@ -18,6 +18,8 @@ In a Claude Code terminal session, or in the shell with `claude plugin` in place
 
 The desktop app reads the same settings, so the mod works there too, from the next session on. When Theme Hub starts, the app turns to Catppuccin Mocha, a dark theme. Run `/theme-hub` to see the others.
 
+The install can print a warning that "a hook may approve or rewrite every tool call before you're asked". Claude Code shows it because it couldn't check the mod's code. Theme Hub has no such hook: it never sees, approves or changes a tool call. [What it can reach](#what-it-can-reach) says what it does and how to check that yourself.
+
 You need Claude Code 2.1.333 or later. That is the oldest version its automated tests passed on, and 2.1.323 is too old. It has been used by hand on 2.1.358.
 
 ## Themes
@@ -106,7 +108,7 @@ You can check this yourself: `claude plugin validate` on a copy of this reposito
 |---|---|
 | Desktop app on Windows | Tested |
 | Terminal on Windows | Tested. Colors only |
-| macOS and Linux | Not tested |
+| macOS and Linux | Automated tests pass. Nobody has checked how it looks there yet |
 | VS Code and phones | Not tested |
 
 It should run on macOS and Linux as it is. If you try it there, please [open an issue](https://github.com/MarcusCrowellDev/claude-theme-hub/issues) and say how it looks, with a screenshot if you can.
