@@ -108,7 +108,7 @@ The map covers the desktop app's Code tab with its menus and dialogs, and the mo
 
 ### From a request to a key
 
-1. **Know the theme.** If the person says "my theme" and you don't know which it is, ask them for its id: `/theme-hub` marks the active one.
+1. **Know the theme.** If the person says "my theme" and you don't know which it is, search with any bundled id first: when no key changes the part, the answer needs no theme. Otherwise ask them for the id: `/theme-hub` marks the active one. Never search settings or other files for it.
 2. **Search** with one to three words for the part, such as `find side bar background`. Every word must match, so leave out colors and words such as "make" or "my". With no match, try fewer words or another name for the part. It then lists the areas too: `find <area>` prints a whole one.
 3. **Pick the key.** Use the anchor, role or git color it names first, such as `surface-1`. `<slot> alone` changes that slot and not the shades beside it: use it when no other key sets the part, or when its list of other parts is shorter and that is what the person wants.
 4. **Say what else changes** before you write, in the person's words and not in slot names. In a dark theme, for example, the side bar and the chat background share `surface-1`, so neither can change alone. When the other parts matter to the look, ask whether that is fine. Don't list every part of a long answer: name the ones the person will notice.
