@@ -14,6 +14,8 @@
 //     app would not paint that, the fill is the nearest shade of the seed that it paints;
 //   - a slot is set as given, over all of the above.
 // Every other slot of the base stays byte for byte.
+//
+// slotReach tells which slots a key can move, by these same rules, for the color map's script.
 
 import { makeColors } from '../hooks/make-colors.js'
 import { ANCHORS, ANCHOR_STOPS, GIT_KEYS, ROLE_NAMES, SLOT_NAMES, checkThemeFile, paintedColors } from '../hooks/theme-schema.js'
@@ -24,8 +26,81 @@ import { flatTextNote, paintedSlots } from './theme-reading.mjs'
 
 const HEX = /^#[0-9a-f]{6}$/i
 const GIT_PREFIX = 'git.'
-const COLOR_ROLES = [...ANCHORS, ...ROLE_NAMES, ...GIT_KEYS.map(name => `${GIT_PREFIX}${name}`)]
+/** The keys that both forms take: the anchors, the seed roles and the git colors. */
+export const COLOR_ROLES = [...ANCHORS, ...ROLE_NAMES, ...GIT_KEYS.map(name => `${GIT_PREFIX}${name}`)]
 const GRAY_STOPS = SLOT_NAMES.filter(slot => slot.startsWith('gray-')).map(slot => Number(slot.slice('gray-'.length)))
+
+// ---- which slots a key moves ----
+
+/** True for a slot of the seed role `role`. */
+const isRoleSlot = role => slot => slot.startsWith(`role-${role}-`)
+/** True for a slot of the git color `name`: its text, and its fill where it has one. */
+const isGitSlot = name => slot => slot.endsWith(`-git-${name}`)
+
+/**
+ * The two `marks` a gray stop lies between, and its `share` of the way from `below` to `above`.
+ * On a mark, and past an end mark, both are that mark. `marks` is a list of `{ stop }`, sorted.
+ */
+function between(stop, marks) {
+  const below = marks.findLast(mark => mark.stop <= stop) ?? marks[0]
+  const above = marks.find(mark => mark.stop >= stop) ?? marks.at(-1)
+
+  return { below, above, share: above === below ? 0 : (stop - below.stop) / (above.stop - below.stop) }
+}
+
+/** How far the gray slots follow `anchor`, as slotReach answers it. */
+function grayReach(anchor, mode, colors) {
+  const own = ANCHOR_STOPS[mode][anchor]
+  const placed = ANCHORS.filter(name => colors === undefined || name === anchor || colors[name] !== undefined)
+  const marks = [...new Set(placed.map(name => ANCHOR_STOPS[mode][name]))].sort((a, b) => a - b).map(stop => ({ stop }))
+
+  return GRAY_STOPS.flatMap(stop => {
+    const { below, above } = between(stop, marks)
+    const isPastEnd = below === above && stop !== below.stop
+    // makeColors carries the line through the last two anchors on past the end one.
+    const sources = isPastEnd && colors !== undefined ? (stop < below.stop ? marks.slice(0, 2) : marks.slice(-2)) : [below, above]
+
+    if (!sources.some(mark => mark.stop === own)) {
+      return []
+    }
+
+    return [[`gray-${stop}`, stop === own || (isPastEnd && colors === undefined) ? 'whole' : 'part']]
+  })
+}
+
+/**
+ * The slots that an edit of `key` can move in `mode`, as a Map of slot to `whole` (it takes the
+ * key's color or its whole change, or belongs to the key's role) or `part` (it moves some of the
+ * way). `colors` is the `colors` of a colors-form theme, where only the anchors it gives hold
+ * their stops; leave it out for a computed-form theme.
+ */
+export function slotReach(key, mode, colors) {
+  if (ROLE_NAMES.includes(key)) {
+    return new Map(SLOT_NAMES.filter(isRoleSlot(key)).map(slot => [slot, 'whole']))
+  }
+  if (key.startsWith(GIT_PREFIX)) {
+    return new Map(SLOT_NAMES.filter(isGitSlot(key.slice(GIT_PREFIX.length))).map(slot => [slot, 'whole']))
+  }
+  if (!ANCHORS.includes(key)) {
+    return new Map([[key, 'whole']])
+  }
+  const reach = new Map(grayReach(key, mode, colors))
+
+  if (colors !== undefined) {
+    // makeColors picks the text on a role's fill from the ends of the gray ramp, and in dark mode
+    // takes the tooltip's colors from them.
+    if (reach.has('gray-0') || reach.has('gray-900')) {
+      ROLE_NAMES.forEach(role => reach.set(`role-${role}-on`, 'part'))
+    }
+    for (const [slot, gray] of mode === 'dark' ? [['role-tooltip-bg', 'gray-900'], ['role-tooltip-fg', 'gray-0']] : []) {
+      if (reach.has(gray)) {
+        reach.set(slot, reach.get(gray))
+      }
+    }
+  }
+
+  return reach
+}
 
 // ---- the edits ----
 
@@ -118,9 +193,7 @@ function graySlots(was, mode, edits) {
 
   return Object.fromEntries(
     GRAY_STOPS.map(stop => {
-      const below = knots.findLast(knot => knot.stop <= stop) ?? knots[0]
-      const above = knots.find(knot => knot.stop >= stop) ?? knots.at(-1)
-      const share = above === below ? 0 : (stop - below.stop) / (above.stop - below.stop)
+      const { below, above, share } = between(stop, knots)
       const moved = rgb(was[`gray-${stop}`]).map((value, i) => value + below.change[i] * (1 - share) + above.change[i] * share)
 
       return [`gray-${stop}`, toHex(moved)]
@@ -143,7 +216,7 @@ function madeSlots(slots, mode, { roles, git }, isMine) {
  */
 function roleSlots(theme, role, seed) {
   const prefix = `role-${role}-`
-  const slotsFor = spec => madeSlots(theme.computed, theme.mode, { roles: { [role]: spec } }, slot => slot.startsWith(prefix))
+  const slotsFor = spec => madeSlots(theme.computed, theme.mode, { roles: { [role]: spec } }, isRoleSlot(role))
   const doesPaint = slots => themeVerdict({ ...theme, computed: { ...theme.computed, ...slots } }).errors.length === 0
   const distance = hex => Math.hypot(...minus(rgb(hex), rgb(seed)))
   const shades = Object.entries(slotsFor(seed))
@@ -162,7 +235,7 @@ function recolorSlots(source, edits) {
   let now = { ...was, ...graySlots(was, mode, edits) }
 
   for (const name of GIT_KEYS.filter(key => edits[`${GIT_PREFIX}${key}`] !== undefined)) {
-    now = { ...now, ...madeSlots(now, mode, { git: { [name]: edits[`${GIT_PREFIX}${name}`] } }, slot => slot.endsWith(`-git-${name}`)) }
+    now = { ...now, ...madeSlots(now, mode, { git: { [name]: edits[`${GIT_PREFIX}${name}`] } }, isGitSlot(name)) }
   }
   for (const role of ROLE_NAMES.filter(name => settled(was[fillOf(name)], edits[name]) !== was[fillOf(name)])) {
     now = { ...now, ...roleSlots({ ...source, computed: now }, role, edits[role]) }

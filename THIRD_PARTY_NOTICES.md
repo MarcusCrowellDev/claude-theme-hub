@@ -25,6 +25,8 @@ The colors of these themes come from open-source VS Code themes, by way of the c
 
 `hooks/make-colors.js` and `hooks/make-colors.d.ts` are Anthropic's. They are unchanged copies of the color helper in Claude Code's `plugin-authoring` skill, which [Anthropic's docs](https://code.claude.com/docs/en/plugins/mods/interface) tell mod authors to copy into a mod. They carry no license of their own, and theme-hub's MIT license does not cover them.
 
+`scripts/token-graph.js` is Anthropic's too: it is a copy of the two token tables in `make-colors.js`, on the same terms.
+
 
 ## The MIT license
 

@@ -134,6 +134,7 @@ const reportArgs = out => ({
   'import-theme': ['import', 'catppuccin-latte', '--library', library, '--out', out, '--id', 'x'],
   'recolor-theme': [fixtureFile('ember-light.json'), '--set', 'accent=#4488ff', '--id', 'x', '--out', out],
   'inspect-theme': [fixtureFile('ember-light.json')],
+  'color-map': ['find', 'links', '--theme', fixtureFile('ember-light.json')],
   'validate-theme': [fixtureFile('ember-light.json')],
   'validate-style': [fileURLToPath(new URL('./fixtures/styles/reading.json', import.meta.url))],
 })
