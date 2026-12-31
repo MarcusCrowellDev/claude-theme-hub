@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "compact",
+  "label": "Compact",
+  "description": "A smaller text with tight lines, to fit more on screen.",
+  "author": "theme-hub",
+  "parts": {
+    "Text": { "fontFamily": ["sans"], "fontSize": 12, "lineHeight": 16 },
+    "Heading": { "fontFamily": ["sans"], "fontSize": 14, "fontWeight": "semibold", "lineHeight": 18 },
+    "UserMessage": { "fontFamily": ["sans"], "fontSize": 12, "lineHeight": 16 },
+    "AssistantMessage": { "fontFamily": ["sans"], "fontSize": 12, "lineHeight": 16 },
+    "ToolUse": { "fontFamily": ["mono"] }
+  }
+}

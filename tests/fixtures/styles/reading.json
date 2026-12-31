@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "id": "reading",
+  "label": "Reading",
+  "description": "A larger serif text with roomy lines, for long reading.",
+  "author": "theme-hub",
+  "parts": {
+    "Text": { "fontFamily": ["serif"], "fontSize": 18, "lineHeight": 30 },
+    "Heading": { "fontFamily": ["serif"], "fontSize": 22, "fontWeight": "semibold", "lineHeight": 32 },
+    "UserMessage": { "fontFamily": ["serif"], "fontSize": 18, "lineHeight": 30 },
+    "AssistantMessage": { "fontFamily": ["serif"], "fontSize": 18, "lineHeight": 30 }
+  }
+}

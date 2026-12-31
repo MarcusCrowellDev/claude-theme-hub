@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "colors-dark-no-secondary",
+  "label": "Colors Dark No Secondary",
+  "mode": "dark",
+  "description": "A dark colors-form theme with no text-secondary and no text-muted, so makeColors paints both.",
+  "author": "Tests",
+  "colors": {
+    "surface-0": "#0d0f12",
+    "surface-1": "#16191d",
+    "surface-2": "#1c1f24",
+    "surface-3": "#1c1f24",
+    "text-primary": "#d8dce4",
+    "accent": "#6bc8b6",
+    "danger": "#f7ec89",
+    "success": "#84d389",
+    "warning": "#e3f48e",
+    "pro": "#ef6da1"
+  }
+}

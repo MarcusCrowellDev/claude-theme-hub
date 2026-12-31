@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "marcus",
+  "label": "Marcus",
+  "description": "A regular-weight sans text with roomy lines, semibold headings and mono tool rows.",
+  "author": "Marcus",
+  "parts": {
+    "Text": { "fontFamily": ["sans"], "fontSize": 16, "fontWeight": "regular", "letterSpacing": 0.25, "lineHeight": 24 },
+    "Heading": { "fontFamily": ["sans"], "fontSize": 20, "fontWeight": "semibold", "letterSpacing": 0.25, "lineHeight": 30 },
+    "UserMessage": { "fontFamily": ["sans"], "fontSize": 16, "fontWeight": "regular", "letterSpacing": 0.25, "lineHeight": 24 },
+    "AssistantMessage": { "fontFamily": ["sans"], "fontSize": 16, "fontWeight": "regular", "letterSpacing": 0.25, "lineHeight": 24 },
+    "ToolUse": { "fontFamily": ["mono"] }
+  }
+}

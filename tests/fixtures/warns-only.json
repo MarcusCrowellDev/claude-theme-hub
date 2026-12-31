@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "warns-only",
+  "label": "Warns Only",
+  "mode": "dark",
+  "description": "A dark colors-form theme with contrast warnings and no errors.",
+  "author": "Tests",
+  "contrast": "more",
+  "colors": {
+    "surface-0": "#000000",
+    "surface-1": "#0a0a0a",
+    "surface-2": "#141414",
+    "surface-3": "#1e1e1e",
+    "text-primary": "#ffffff",
+    "text-secondary": "#e6e6e6",
+    "text-muted": "#cccccc",
+    "accent": "#7fd0ff",
+    "danger": "#ff8a8a",
+    "success": "#8aff9a",
+    "warning": "#ffd27f",
+    "pro": "#e0a0ff"
+  }
+}

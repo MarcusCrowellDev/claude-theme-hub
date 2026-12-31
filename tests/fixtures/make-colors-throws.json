@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "make-colors-throws",
+  "label": "Make Colors Throws",
+  "mode": "light",
+  "description": "Light mode surface-2 and surface-3 differ, which makeColors refuses.",
+  "author": "Tests",
+  "colors": {
+    "surface-0": "#f0f3f7",
+    "surface-1": "#f5f7fa",
+    "surface-2": "#fafbfd",
+    "surface-3": "#e0e4ea",
+    "text-primary": "#0b1220",
+    "accent": "#4f7f3a",
+    "danger": "#c23b3b",
+    "success": "#2f7d4b",
+    "warning": "#9a6a14",
+    "pro": "#8e3f86"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "name": "theme-hub",
+  "displayName": "Theme Hub",
+  "version": "1.1.0",
+  "description": "One place to pick, switch and share Claude Code themes and text styles: bundled and user themes, bundled and user styles, and a provider API for other mods",
+  "author": {
+    "name": "Marcus G Crowell",
+    "url": "https://github.com/MarcusCrowellDev"
+  },
+  "homepage": "https://github.com/MarcusCrowellDev/claude-theme-hub",
+  "repository": "https://github.com/MarcusCrowellDev/claude-theme-hub",
+  "license": "MIT",
+  "keywords": [
+    "claude-code",
+    "claude-code-mod",
+    "claude-code-plugin",
+    "themes",
+    "theme",
+    "color-scheme",
+    "fonts",
+    "catppuccin",
+    "accessibility"
+  ],
+  "engines": {
+    "claude-code": ">=2.1.333"
+  },
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "appliedMessage": {
+      "title": "Applied message",
+      "description": "on: a message says when a theme or style was applied; off: only warnings and refusals show",
+      "type": "string",
+      "options": [
+        "on",
+        "off"
+      ],
+      "default": "on"
+    },
+    "contrastWarning": {
+      "title": "Contrast warning",
+      "description": "on: messages mention a theme's contrast warnings; off: no message does",
+      "type": "string",
+      "options": [
+        "on",
+        "off"
+      ],
+      "default": "on"
+    }
+  }
+}

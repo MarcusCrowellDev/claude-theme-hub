@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "bubbles-ok",
+  "label": "Bubbles",
+  "mode": "dark",
+  "description": "A dark colors-form theme that gives no warnings.",
+  "author": "Tests",
+  "contrast": "more",
+  "colors": {
+    "surface-0": "#0d0d0d",
+    "surface-1": "#1c1c1c",
+    "surface-2": "#1e1e1e",
+    "surface-3": "#1e1e1e",
+    "text-primary": "#ffffff",
+    "text-secondary": "#e6e6e6",
+    "text-muted": "#cccccc",
+    "accent": "#6bc8b6",
+    "danger": "#f7ec89",
+    "success": "#84d389",
+    "warning": "#e3f48e",
+    "pro": "#ef6da1"
+  },
+  "bubbles": {
+    "bg-user-message": "#2a3a5a",
+    "text-user-message": "#ffffff",
+    "bg-assistant-message": "#202020",
+    "text-assistant-message": "#f0f0f0"
+  }
+}

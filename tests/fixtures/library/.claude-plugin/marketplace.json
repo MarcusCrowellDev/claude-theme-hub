@@ -1,0 +1,17 @@
+{
+  "name": "claude-themes-library",
+  "owner": {
+    "name": "Tests"
+  },
+  "metadata": {
+    "description": "The fixture library: five themes in four families.",
+    "version": "0.7.1"
+  },
+  "plugins": [
+    {
+      "name": "night-coder-ember",
+      "source": "./themes/community/night-coder-ember",
+      "version": "0.7.0"
+    }
+  ]
+}

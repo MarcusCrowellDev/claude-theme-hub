@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # Keep the installed version, and send no telemetry.
+  DISABLE_AUTOUPDATER: "1"
+  CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  test:
+    name: ${{ matrix.os }}, ${{ matrix.claude-code }} Claude Code
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - windows-latest
+          - macos-latest
+          - ubuntu-latest
+        claude-code:
+          # The version in `engines` in plugin.json, which the README promises too.
+          - oldest
+          - latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Point Claude Code at Git Bash
+        if: runner.os == 'Windows'
+        run: echo 'CLAUDE_CODE_GIT_BASH_PATH=C:\Program Files\Git\bin\bash.exe' >> "$GITHUB_ENV"
+
+      - name: Install Claude Code
+        env:
+          WANTED: ${{ matrix.claude-code }}
+        run: |
+          version=latest
+          if [ "$WANTED" = oldest ]; then
+            version=$(node -p "require('./.claude-plugin/plugin.json').engines['claude-code'].replace('>=', '')")
+          fi
+          npm install -g "@anthropic-ai/claude-code@$version"
+          claude --version
+
+      # Only on the latest version: what counts as a warning changes between versions.
+      - name: Validate
+        if: matrix.claude-code == 'latest'
+        run: claude plugin validate --strict .
+
+      - name: Test the mod
+        run: claude plugin test .
+
+      # These don't use Claude Code, so once for each system is enough.
+      - name: Test the scripts and skills
+        if: matrix.claude-code == 'latest'
+        run: node --test "tests/*.test.mjs"

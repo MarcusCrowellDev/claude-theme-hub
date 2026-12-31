@@ -1,0 +1,54 @@
+name: Something is wrong
+description: Report a bug, or something that looks wrong
+labels:
+  - bug
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what did you see instead? A screenshot helps. Check it for private text first.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Claude Code version
+      description: "Desktop app: type /status in a session and read the Claude Code row. Terminal: run claude --version."
+      placeholder: 2.1.358
+    validations:
+      required: true
+  - type: input
+    id: mod-version
+    attributes:
+      label: Theme Hub version
+      description: "Run claude plugin list in your shell."
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where do you see it?
+      multiple: true
+      options:
+        - Desktop app
+        - Terminal
+        - VS Code
+        - Somewhere else
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options:
+        - Windows
+        - macOS
+        - Linux
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else?
+      description: "If it is about one theme or style, give its name and what /theme-hub check says about it."

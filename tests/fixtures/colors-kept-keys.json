@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "id": "colors-kept-keys",
+  "label": "Colors Kept Keys",
+  "mode": "dark",
+  "description": "A dark colors-form theme holding every key Recolor keeps, source included, with no surface-3 and no git. Its top-level keys are out of the written order on purpose.",
+  "author": "Tests",
+  "terminal": {
+    "base": "dark",
+    "overrides": {
+      "text": "#e6e6e6",
+      "claude": "#6bc8b6"
+    }
+  },
+  "colors": {
+    "surface-0": "#0d0d0d",
+    "surface-1": "#1c1c1c",
+    "surface-2": "#1e1e1e",
+    "text-primary": "#ffffff",
+    "text-secondary": "#e6e6e6",
+    "text-muted": "#cccccc",
+    "accent": "#6bc8b6",
+    "danger": "#f7ec89",
+    "success": "#84d389",
+    "warning": "#e3f48e",
+    "pro": "#ef6da1"
+  },
+  "bubbles": {
+    "bg-user-message": "#262626",
+    "text-user-message": "#ffffff"
+  },
+  "contrast": "more",
+  "codeTheme": "monokai",
+  "source": "claude-themes-library/kept-keys@0.0.1"
+}
