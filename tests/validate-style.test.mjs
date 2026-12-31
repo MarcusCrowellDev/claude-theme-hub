@@ -9,7 +9,7 @@ import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
 import { styleVerdict } from '../hooks/style-verdict.js'
-import { WINDOWS_ONLY, withDenied } from './deny-kit.mjs'
+import { NEEDS_DENY, withDenied } from './deny-kit.mjs'
 import { jsonFile, runScript, temp } from './script-kit.mjs'
 
 const script = fileURLToPath(new URL('../scripts/validate-style.mjs', import.meta.url))
@@ -120,7 +120,7 @@ test('a folder with no .json files gives no verdict: exit 1', () => {
   assert.match(result.out, /the folder holds no \.json files/)
 })
 
-test('a file or a folder that cannot be read is an error line, and the files beside it are still checked: exit 1', WINDOWS_ONLY, () => {
+test('a file or a folder that cannot be read is an error line, and the files beside it are still checked: exit 1', NEEDS_DENY, () => {
   const folder = temp()
   const locked = join(folder, 'locked.json')
 
@@ -130,7 +130,7 @@ test('a file or a folder that cannot be read is an error line, and the files bes
     const result = run(folder)
 
     assert.equal(result.status, 1)
-    assert.match(result.out, /^locked\.json: invalid, 1 error\n {2}error: cannot read the file: EPERM/m)
+    assert.match(result.out, /^locked\.json: invalid, 1 error\n {2}error: cannot read the file: (EPERM|EACCES)/m)
     assert.match(result.out, /^open\.json: ok, 0 errors/m)
     assert.match(result.out, /Checked 2 files: 1 invalid, 1 ok\./)
   })
@@ -139,7 +139,7 @@ test('a file or a folder that cannot be read is an error line, and the files bes
 
     assert.equal(result.status, 1)
     assert.equal(errorLines(result.out).length, 1)
-    assert.match(errorLines(result.out)[0], /^cannot read the file: EPERM/)
+    assert.match(errorLines(result.out)[0], /^cannot read the file: (EPERM|EACCES)/)
     assert.ok(result.out.startsWith(`${folder}: invalid, 1 error\n`), result.out)
     assert.match(result.out, /Checked 1 file: 1 invalid, 0 ok\./)
     assert.equal(result.err, '')

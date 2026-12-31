@@ -71,7 +71,8 @@ jobs:
       - name: Test the mod
         run: claude plugin test .
 
-      # These don't use Claude Code, so once for each system is enough.
+      # These don't use Claude Code, so once for each system is enough. They run after a failure
+      # too, so that one push shows everything that is wrong.
       - name: Test the scripts and skills
-        if: matrix.claude-code == 'latest'
+        if: ${{ !cancelled() && matrix.claude-code == 'latest' }}
         run: node --test "tests/*.test.mjs"

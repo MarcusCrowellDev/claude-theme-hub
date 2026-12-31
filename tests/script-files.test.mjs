@@ -12,7 +12,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import { BUNDLED_THEMES, checkOutputPath, filesToCheck, readJson, readText, writeTheme } from '../scripts/script-files.mjs'
 import { Refusal } from '../scripts/script-run.mjs'
-import { WINDOWS_ONLY, withDenied } from './deny-kit.mjs'
+import { DENIED, NEEDS_DENY, WINDOWS_ONLY, withDenied } from './deny-kit.mjs'
 import { bundledDir, jsonFile, temp } from './script-kit.mjs'
 
 const BOM_ADVICE = 'the file starts with a byte order mark; save it as UTF-8 without BOM'
@@ -154,7 +154,13 @@ test('checkOutputPath refuses an existing file without --force, and answers its 
 
 test('checkOutputPath refuses the bundled themes folder and what is inside it, with or without --force', () => {
   // A folder whose name starts with ".." is inside too, though its relative path starts like the parent's.
-  const folders = [bundledDir, join(bundledDir, 'sub'), join(bundledDir, '..x'), [bundledBare, '..', 'bundled-themes'].join(sep), bundledDir.toUpperCase()]
+  const folders = [bundledDir, join(bundledDir, 'sub'), join(bundledDir, '..x'), [bundledBare, '..', 'bundled-themes'].join(sep)]
+  const inCapitals = bundledDir.toUpperCase()
+
+  // On Linux, capitals name another folder.
+  if (existsSync(inCapitals)) {
+    folders.push(inCapitals)
+  }
 
   for (const out of folders) {
     for (const force of [false, true]) {
@@ -384,14 +390,14 @@ test('filesToCheck answers a path the system will not look at as one file it can
   assert.deepEqual(filesToCheck(path, true), { files: [{ label: path, readFault }] })
 })
 
-test('filesToCheck answers a file it cannot read with the reason, beside one it can', WINDOWS_ONLY, () => {
+test('filesToCheck answers a file it cannot read with the reason, beside one it can', NEEDS_DENY, () => {
   const folder = folderOf({ 'locked.json': '{}', 'open.json': '{}' })
   const locked = join(folder, 'locked.json')
 
   withDenied(locked, '(R)', () => {
     const readFault = reasonOf(() => readFileSync(locked))
 
-    assert.match(readFault, /^EPERM/)
+    assert.match(readFault, DENIED)
     assert.deepEqual(filesToCheck(folder, false), {
       files: [
         { label: 'locked.json', name: 'locked', readFault },
@@ -402,13 +408,13 @@ test('filesToCheck answers a file it cannot read with the reason, beside one it 
   })
 })
 
-test('filesToCheck answers a folder it cannot list as one file it cannot read', WINDOWS_ONLY, () => {
+test('filesToCheck answers a folder it cannot list as one file it cannot read', NEEDS_DENY, () => {
   const folder = folderOf({ 'one.json': '{}' })
 
   withDenied(folder, '(RD)', () => {
     const readFault = reasonOf(() => readdirSync(folder))
 
-    assert.match(readFault, /^EPERM/)
+    assert.match(readFault, DENIED)
     assert.deepEqual(filesToCheck(folder, false), { files: [{ label: folder, readFault }] })
   })
 })

@@ -192,11 +192,12 @@ test('a hookEnv that rejects loads the bundled themes and writes a log line', as
 })
 
 test('the user folder is read by absolute path inside CLAUDE_PLUGIN_DATA', async ($, on) => {
-  const seen = engine(on, { files: BUNDLED, dataDir: 'C:\\Users\\me\\data', userFiles: {} })
+  const seen = engine(on, { files: BUNDLED, dataDir: '/home/me/data', userFiles: {} })
 
   await textOf($, '')
 
-  expect(seen.exists.map(path => path.replaceAll('\\', '/'))).toEqual(['C:/Users/me/data/themes', 'C:/Users/me/data/styles'])
+  // The engine makes a path absolute in the system's own form: on Windows, with a drive and backslashes.
+  expect(seen.exists.map(path => path.replaceAll('\\', '/').replace(/^[A-Z]:/i, ''))).toEqual(['/home/me/data/themes', '/home/me/data/styles'])
 })
 
 test('reload picks up a new file with no restart and reports the counts', async () => {

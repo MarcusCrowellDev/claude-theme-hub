@@ -10,7 +10,7 @@ import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
 import { checkThemeFile } from '../hooks/theme-schema.js'
-import { WINDOWS_ONLY, withDenied } from './deny-kit.mjs'
+import { NEEDS_DENY, withDenied } from './deny-kit.mjs'
 import { bundled, fixtureFile, readJson, runScript, temp, validator } from './script-kit.mjs'
 
 /** A run of the theme Validator. */
@@ -132,7 +132,7 @@ test('a byte order mark is one error: exit 1', () => {
   assert.deepEqual(errorLines(result.out), ['not valid JSON: the file starts with a byte order mark; save it as UTF-8 without BOM'])
 })
 
-test('a file or a folder that cannot be read is an error line, and the files beside it are still checked: exit 1', WINDOWS_ONLY, () => {
+test('a file or a folder that cannot be read is an error line, and the files beside it are still checked: exit 1', NEEDS_DENY, () => {
   const dir = temp()
   const locked = join(dir, 'locked.json')
 
@@ -143,7 +143,7 @@ test('a file or a folder that cannot be read is an error line, and the files bes
 
     assert.equal(result.status, 1)
     assert.match(result.out, /^clean-dark\.json: ok, 0 errors/m)
-    assert.match(result.out, /^locked\.json: invalid, 1 error, 0 warnings\n {2}error: cannot read the file: EPERM/m)
+    assert.match(result.out, /^locked\.json: invalid, 1 error, 0 warnings\n {2}error: cannot read the file: (EPERM|EACCES)/m)
     assert.match(result.out, /Checked 2 files: 1 invalid, 0 with warnings only, 1 ok\./)
   })
   withDenied(dir, '(RD)', () => {
@@ -151,7 +151,7 @@ test('a file or a folder that cannot be read is an error line, and the files bes
 
     assert.equal(result.status, 1)
     assert.equal(errorLines(result.out).length, 1)
-    assert.match(errorLines(result.out)[0], /^cannot read the file: EPERM/)
+    assert.match(errorLines(result.out)[0], /^cannot read the file: (EPERM|EACCES)/)
     assert.ok(result.out.startsWith(`${dir}: invalid, 1 error, 0 warnings\n`), result.out)
     assert.match(result.out, /Checked 1 file: 1 invalid, 0 with warnings only, 0 ok\./)
     assert.equal(result.err, '')

@@ -11,7 +11,7 @@ import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
 import { Refusal, UsageError, errorText, isRefusal } from '../scripts/script-run.mjs'
-import { WINDOWS_ONLY, withDenied } from './deny-kit.mjs'
+import { DENIED, NEEDS_DENY, withDenied } from './deny-kit.mjs'
 import { bundled, files, fixtureFile, jsonFile, library, runScript, temp } from './script-kit.mjs'
 
 const RUN_MODULE = new URL('../scripts/script-run.mjs', import.meta.url).href
@@ -160,7 +160,7 @@ test('each script that crashes names itself, prints the details and exits 70, af
   }
 })
 
-test("a library folder that cannot be listed exits 1 with the system's reason, for list and for import", WINDOWS_ONLY, () => {
+test("a library folder that cannot be listed exits 1 with the system's reason, for list and for import", NEEDS_DENY, () => {
   const folder = temp()
   const themes = join(folder, 'themes')
   const out = temp()
@@ -171,7 +171,7 @@ test("a library folder that cannot be listed exits 1 with the system's reason, f
   withDenied(themes, '(RD)', () => {
     const reason = thrownBy(() => readdirSync(themes)).message
 
-    assert.match(reason, /^EPERM/)
+    assert.match(reason, DENIED)
     for (const command of [['list'], ['import', 'catppuccin-latte']]) {
       const result = runScript(scriptPath('import-theme'), [...command, '--library', folder, '--out', out])
 
