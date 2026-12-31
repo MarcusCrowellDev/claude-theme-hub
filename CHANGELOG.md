@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.0 (2026-12-31)
 
 - **Recolor one part of the app:** ask for "a bluer side bar" or "lighter links", and Claude looks up which color that part uses, and tells you what else changes with it. It knows the desktop app's Code tab with its menus and dialogs, `holodeck` and `bck`.
 
